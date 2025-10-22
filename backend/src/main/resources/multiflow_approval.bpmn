@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" 
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" 
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" 
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI" 
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn" 
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+                  id="Definitions_1" 
+                  targetNamespace="http://bpmn.io/schema/bpmn" 
+                  exporter="Camunda Modeler" 
+                  exporterVersion="5.0.0">
+  <bpmn:process id="multiflow_approval" name="MultiFlow Approval Process" isExecutable="true">
+    
+    <!-- Evento de Início -->
+    <bpmn:startEvent id="StartEvent_1" name="Início do Processo">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <!-- Sequência 1: Start -> Preparar Envio -->
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_PrepararEnvio" />
+    
+    <!-- Tarefa de Usuário 1: Preparar Envio -->
+    <bpmn:userTask id="Task_PrepararEnvio" name="Preparar Envio" camunda:assignee="${iniciadorCpf}">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    
+    <!-- Sequência 2: Preparar Envio -> Aprovar Item -->
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_PrepararEnvio" targetRef="Task_AprovarItem" />
+    
+    <!-- Tarefa de Usuário 2: Aprovar Item (Multi-Instância Paralela) -->
+    <bpmn:userTask id="Task_AprovarItem" name="Aprovar Item" camunda:assignee="${aprovadorCpf}">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <!-- Configuração Multi-Instância Paralela -->
+      <bpmn:multiInstanceLoopCharacteristics isSequential="false" camunda:collection="${listaAprovadoresCpf}" camunda:elementVariable="aprovadorCpf">
+        <bpmn:completionCondition xsi:type="bpmn:tFormalExpression">${nrOfCompletedInstances == nrOfInstances}</bpmn:completionCondition>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:userTask>
+    
+    <!-- Sequência 3: Aprovar Item -> Fim -->
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_AprovarItem" targetRef="EndEvent_1" />
+    
+    <!-- Evento de Fim -->
+    <bpmn:endEvent id="EndEvent_1" name="Fim do Processo">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+    </bpmn:endEvent>
+    
+  </bpmn:process>
+  
+  <!-- Diagrama BPMN (Visualização) -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="multiflow_approval">
+      
+      <!-- Start Event -->
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="147" y="145" width="46" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Preparar Envio -->
+      <bpmndi:BPMNShape id="Task_PrepararEnvio_di" bpmnElement="Task_PrepararEnvio">
+        <dc:Bounds x="250" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Aprovar Item -->
+      <bpmndi:BPMNShape id="Task_AprovarItem_di" bpmnElement="Task_AprovarItem">
+        <dc:Bounds x="410" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event -->
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="572" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="567" y="145" width="46" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Flow 1 -->
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="120" />
+        <di:waypoint x="250" y="120" />
+      </bpmndi:BPMNEdge>
+      
+      <!-- Flow 2 -->
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="350" y="120" />
+        <di:waypoint x="410" y="120" />
+      </bpmndi:BPMNEdge>
+      
+      <!-- Flow 3 -->
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="510" y="120" />
+        <di:waypoint x="572" y="120" />
+      </bpmndi:BPMNEdge>
+      
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
+
